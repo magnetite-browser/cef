@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews pull requests against Magnetite's branches: useful, low
+# noise, nothing kept or shared beyond the review itself.
+language: en-US
+tone_instructions: >-
+  Be brief and concrete. Plain English. Only comment when something is wrong,
+  risky or clearly simpler another way.
+early_access: false
+
+reviews:
+  profile: chill
+  # No automatic approvals or change requests; maintainers decide.
+  auto_approvals:
+    enabled: false
+  high_level_summary: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: ["^magnetite/"]
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+    title:
+      mode: warning
+      requirements: >-
+        Conventional Commits with a short subject, e.g. "fix: frameless
+        windows get no compositor title bar under Wayland". Types: feat, fix,
+        docs, refactor, test, build, ci, chore, perf.
+  path_instructions:
+    - path: "**"
+      instructions: |
+        Magnetite's changes to CEF, and through CEF to Chromium (MAGNETITE.md). Nothing here
+        is compiled before it is merged: magnetite-cef builds a pinned commit of this branch,
+        and a mistake costs a build of several hours. Read the C++ as a compiler would and
+        flag what cannot build: a name that is not declared, a missing include, a signature
+        that does not match. Flag any change that breaks one of these:
+        - A change to Chromium is a CEF patch file (patch/patches/magnetite_<name>.patch,
+          paths without a/ and b/) with its entry in patch/patch.cfg. The entry is not at the
+          end of the list, where CEF adds its own.
+        - Two of Magnetite's Chromium patches do not change lines within three lines of each
+          other: CEF's patcher would no longer find the first one applied.
+        - One Linux binary runs under X11 and under Wayland. X11 calls run behind UsesX11()
+          and SUPPORTS_OZONE_X11, platform code behind its BUILDFLAG.
+        - Windows of other kinds, and the platforms a change was not made for, behave as
+          before. Where they cannot, the change's file in magnetite/patches/ says what
+          changes for them.
+        - A pointer to a window or widget that is kept across a call which can destroy it is
+          a weak pointer or has an observer.
+        - Every change Magnetite can ask about has magnetite/patches/<name>.md saying what it
+          does, for which platforms and how it was tried. Such a file is never renamed:
+          Magnetite finds the change by that name.
+        - A change for the Windows build on Linux acts only when MAGNETITE_TARGET_PLATFORM is
+          set (its patch.cfg entry has that condition).
+        - CEF's own files change only where a Magnetite change needs it.
+
+chat:
+  art: false
+  auto_reply: false
+  integrations:
+    jira:
+      usage: disabled
+    linear:
+      usage: disabled
+
+knowledge_base:
+  # No data kept between reviews (learnings, indexed issues and PRs).
+  opt_out: true
+  web_search:
+    enabled: false
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - MAGNETITE.md
+  jira:
+    usage: disabled
+  linear:
+    usage: disabled
+  mcp:
+    usage: disabled
+  automatic_linking_mode: disabled
+
+issue_enrichment:
+  auto_enrich:
+    enabled: false
+  planning:
+    enabled: false
